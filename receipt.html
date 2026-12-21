@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>AI·快捷记账</title><meta name="theme-color" content="#000000"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#ececf1!important;color-scheme:light;forced-color-adjust:none;font-family:-apple-system,"PingFang SC",sans-serif;color:#222}
+.top{position:sticky;top:0;background:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e3e3e8;z-index:5}
+.top b{font-size:20px;margin:0 auto}
+.x{width:40px;height:40px;border-radius:50%;background:#f0f0f4;border:0;font-size:18px;color:#888}
+.ok{position:fixed;top:12px;right:14px;z-index:20;width:50px;height:50px;border-radius:50%;background:#0a84ff;border:0;color:#fff;font-size:28px;box-shadow:0 4px 14px rgba(10,132,255,.45)}
+.stage{padding:14px 12px 30px;max-width:460px;margin:0 auto;position:relative}
+.bot{text-align:center;line-height:0;margin-bottom:-4px;position:relative;z-index:2}
+.slot{height:28px;margin:0 18px;background:linear-gradient(#fff,#dcdce2);border-radius:14px;margin:0 6px;box-shadow:0 3px 8px rgba(0,0,0,.12);position:relative;z-index:1}
+.slot:before,.slot:after{content:"";position:absolute;top:7px;width:12px;height:12px;border-radius:50%;background:#333}
+.slot:before{left:14px}.slot:after{right:14px}
+.tgl{position:absolute;right:44px;top:150px;z-index:3}
+.tgl input{display:none}
+.tgl span{display:block;width:58px;height:34px;border-radius:17px;background:#d8d8de;transition:.2s;position:relative}
+.tgl span:after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tgl input:checked+span{background:#ffd60a}
+.tgl input:checked+span:after{left:27px}
+.paper{background:#fff!important;color:#222!important;margin:0 26px;animation:print 1.8s ease-out both;transform-origin:top;padding:30px 24px 24px;box-shadow:0 6px 24px rgba(0,0,0,.08);
+clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),95% 100%,90% calc(100% - 12px),85% 100%,80% calc(100% - 12px),75% 100%,70% calc(100% - 12px),65% 100%,60% calc(100% - 12px),55% 100%,50% calc(100% - 12px),45% 100%,40% calc(100% - 12px),35% 100%,30% calc(100% - 12px),25% 100%,20% calc(100% - 12px),15% 100%,10% calc(100% - 12px),5% 100%,0 calc(100% - 12px))}
+h1{text-align:center;font-size:26px;letter-spacing:12px;margin:6px 0 26px;font-weight:600}
+.row{display:flex;align-items:baseline;gap:10px;margin:17px 0;font-size:18px}
+.lab{color:#9a9aa2;white-space:nowrap;min-width:52px}
+.row input,.row select{flex:1;min-width:0;border:0;outline:0;font-size:18px;font-weight:600;color:#222;background:#fff;padding:2px 0;border-bottom:1px dashed transparent}
+.row input:focus{border-bottom-color:#0a84ff}
+.row input::placeholder{color:#c6c6cc;font-weight:400}
+.dash{border-top:1px dashed #cfcfd6;margin:22px 0}
+.amt{font-size:21px;font-weight:700;white-space:nowrap}
+.amt input{font-size:30px;font-weight:800;flex:none;width:130px}
+.checks{display:flex;gap:22px;white-space:nowrap;justify-content:center;font-size:18px;margin:10px 0 6px}
+.checks label{cursor:pointer}
+.checks input{display:none}
+.box{display:inline-block;white-space:nowrap;letter-spacing:1px;text-align:center;font-family:monospace}
+.bar{text-align:center;font-size:30px;letter-spacing:-3px;margin:16px 0 6px;font-family:monospace;white-space:nowrap;overflow:hidden}
+.hint{text-align:center;color:#9a9aa2;font-size:13px;margin-top:16px}
+#done{display:none;position:fixed;inset:0;background:rgba(255,255,255,.96);z-index:9;text-align:center;padding-top:38vh}
+#done .big{font-size:64px;color:#0a84ff}
+#done p{font-size:19px;font-weight:600}
+@keyframes print{0%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0 0 0 0)}}.bot{animation:bob 2.4s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}</style></head><body>
+<button class="ok" onclick="confirmRec()">✓</button>
+<div class="stage">
+<div class="bot"><svg width="176" height="155" viewBox="0 0 150 132">
+<path d="M75 26 q6-20 26-18" stroke="#8a7a68" stroke-width="9" fill="none" stroke-linecap="round"/>
+<rect x="62" y="20" width="26" height="12" rx="5" fill="#3a3a3c"/>
+<rect x="28" y="30" width="94" height="66" rx="16" fill="#f4efe6" stroke="#ddd3c2"/>
+<rect x="40" y="42" width="70" height="34" rx="9" fill="#fffdf8"/>
+<circle cx="60" cy="57" r="4.5" fill="#222"/><circle cx="90" cy="57" r="4.5" fill="#222"/>
+<path d="M66 68 q9 6 18 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="22" cy="82" rx="11" ry="15" fill="#f4efe6" stroke="#ddd3c2"/>
+<ellipse cx="128" cy="82" rx="11" ry="15" fill="#f4efe6" stroke="#ddd3c2"/>
+<circle cx="30" cy="74" r="9" fill="#d9a05b"/><circle cx="27" cy="71" r="1.6" fill="#7a4a21"/><circle cx="33" cy="77" r="1.6" fill="#7a4a21"/>
+<g><path d="M118 66 h20 l-3 26 h-14 z" fill="#e8c39a" opacity=".9"/><rect x="125" y="52" width="4" height="18" rx="2" fill="#a9744f" transform="rotate(8 127 61)"/>
+<circle cx="124" cy="88" r="2.4" fill="#4a2f1d"/><circle cx="130" cy="88" r="2.4" fill="#4a2f1d"/><circle cx="127" cy="83" r="2.4" fill="#4a2f1d"/></g>
+<rect x="48" y="98" width="18" height="22" rx="7" fill="#f4efe6" stroke="#ddd3c2"/>
+<rect x="84" y="98" width="18" height="22" rx="7" fill="#f4efe6" stroke="#ddd3c2"/>
+</svg></div>
+<label class="tgl"><input type="checkbox" id="jump"><span></span></label>
+<div class="slot"></div>
+<div class="paper">
+<h1 id="title">— 消费小票 —</h1>
+<div class="row"><span class="lab">时间：</span><input id="date" value=""><input id="time" value="" style="flex:.55"></div>
+<div class="row"><span class="lab">内容：</span><input id="remark" value="" placeholder="点击填写"></div>
+<div class="row"><span class="lab">分类：</span><input id="category" value="" placeholder="点击填写"></div>
+<div class="row" id="rowAccount"><span class="lab">账户：</span><input id="account" value="" placeholder="点击填写"></div>
+<div class="row" id="rowOut" style="display:none"><span class="lab">转出：</span><input id="output_account" value="" placeholder="点击填写"></div>
+<div class="row" id="rowIn" style="display:none"><span class="lab">转入：</span><input id="input_account" value="" placeholder="点击填写"></div>
+<div class="row"><span class="lab">标签：</span><input id="label" value="" placeholder="点击填写"></div>
+<div class="dash"></div>
+<div class="row amt"><span>金额：</span><input id="amount" type="number" step="0.01" value=""><span class="lab">元</span></div>
+<div class="row"><span class="lab">优惠：</span><input id="discount" type="number" step="0.01" value=""><span class="lab">元</span></div>
+<div class="dash"></div>
+<div class="checks">
+<label><input type="checkbox" id="cCount"><span class="box" id="bCount">[ ]</span> 收支</label>
+<label><input type="checkbox" id="cBudget"><span class="box" id="bBudget">[ ]</span> 预算</label>
+<label><input type="checkbox" id="cClaim"><span class="box" id="bClaim">[ ]</span> 报销</label>
+</div>
+<div class="row"><span class="lab">类型：</span><select id="type">
+<option value="expense">支出</option><option value="income">收入</option><option value="transfer">转账</option></select></div>
+<div class="row"><span class="lab">入账账本：</span><input id="book" value=""></div>
+<div class="row"><span class="lab">单据编号：</span><b id="no"></b></div>
+<div class="bar">‖|| ‖‖‖ ‖| ‖ |‖‖| |‖ ‖| || ‖|‖|</div>
+</div>
+<div class="hint">点字段直接改 · 右上角蓝勾确认 · 黄色开关=保存后打开 iCost</div>
+</div>
+<div id="done"><div class="big">✓</div><p>已确认<br>请关闭此页返回</p></div>
+<script>
+var init={};
+try{var q=new URLSearchParams(location.search).get("d")||location.hash.slice(1);init=q.trim().startsWith("{")?JSON.parse(q):JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){document.addEventListener("DOMContentLoaded",function(){document.querySelector(".hint").textContent="数据解析失败 "+location.search.length+"/"+location.hash.length})}
+["date","time","remark","category","account","output_account","input_account","label","amount","discount","book"].forEach(function(k){
+if(init[k]!=null)document.getElementById(k).value=init[k]});
+function $(i){return document.getElementById(i)}
+$("type").value=["expense","income","transfer"].includes(init.type)?init.type:"expense";
+function syncType(){var t=$("type").value;
+$("title").textContent=t=="income"?"— 收款凭据 —":t=="transfer"?"— 转账凭证 —":"— 消费小票 —";
+$("rowAccount").style.display=t=="transfer"?"none":"flex";
+$("rowOut").style.display=t=="transfer"?"flex":"none";
+$("rowIn").style.display=t=="transfer"?"flex":"none";}
+$("type").onchange=syncType;syncType();
+$("cCount").checked=!init.ignore_income_expense;$("cBudget").checked=!init.ignore_budget;$("cClaim").checked=!!init.reimbursable;
+$("jump").checked=(init.jumpiCost=="true"||init.jumpiCost=="1");
+function syncBox(c,b){$(b).textContent=$(c).checked?"[√]":"[ ]"}
+[["cCount","bCount"],["cBudget","bBudget"],["cClaim","bClaim"]].forEach(function(p){
+syncBox(p[0],p[1]);$(p[0]).onchange=function(){syncBox(p[0],p[1])}});
+var d=new Date(),pad=function(n){return String(n).padStart(2,"0")};
+$("no").textContent=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
+function cancel(){document.body.innerHTML="<p style='text-align:center;padding-top:40vh;font-size:18px'>已取消<br>请关闭此页返回</p>"}
+function confirmRec(){
+var rec={is_web_edited:true,type:$("type").value,
+date:$("date").value.trim(),time:$("time").value.trim(),
+remark:$("remark").value.trim(),category:$("category").value.trim(),
+account:$("account").value.trim(),output_account:$("output_account").value.trim(),
+input_account:$("input_account").value.trim(),label:$("label").value.trim(),
+amount:parseFloat($("amount").value)||0,discount:parseFloat($("discount").value)||0,
+fee:parseFloat(init.fee)||0,currency:init.currency||"CNY",emoji:init.emoji||"",
+book:$("book").value.trim(),jumpiCost:$("jump").checked,
+reimbursable:$("cClaim").checked?"[可报销]":"",
+ignore_income_expense:$("cCount").checked?"":"[不计收支]",
+ignore_budget:$("cBudget").checked?"":"[不计预算]"};
+var txt=JSON.stringify(rec);
+function show(){$("done").style.display="block";setTimeout(function(){try{window.close()}catch(e){}},600)}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(show).catch(function(){fallback()});
+}else fallback();
+function fallback(){var ta=document.createElement("textarea");ta.value=txt;
+ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+ta.select();try{document.execCommand("copy")}catch(e){}show()}}
+</script></body></html>

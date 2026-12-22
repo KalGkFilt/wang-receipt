@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>DeepSeek·快捷记账</title><meta name="theme-color" content="#ffffff">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#f2f2f5!important;color:#222;font-family:-apple-system,"PingFang SC",sans-serif}
+.top{display:none;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #ececf0}
+.top b{font-size:20px;margin:0 auto}
+.top .sp{width:54px}
+.ok{width:48px;height:48px;border-radius:50%;background:#0a84ff;border:0;color:#fff;font-size:28px;box-shadow:0 4px 14px rgba(10,132,255,.4)}
+.stage{padding:6px 0 14px;position:relative}
+.bot{text-align:center;position:relative;z-index:2;animation:bob 2.4s ease-in-out infinite}
+.bot img{height:132px;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.tgl{position:absolute;right:5%;top:96px;z-index:5}
+.tgl input{display:none}
+.tgl span{display:block;width:40px;height:22px;border-radius:11px;background:#d8d8de;transition:.2s;position:relative}
+.tgl span:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tgl input:checked+span{background:#ffd60a}
+.tgl input:checked+span:after{left:20px}
+.slot{position:relative;z-index:4;height:22px;background:linear-gradient(#ffffff,#e8e8ee 55%,#cfcfd8);border-radius:18px;margin:-10px 5% 0;box-shadow:0 6px 14px rgba(0,0,0,.16),inset 0 2px 3px #fff,inset 0 -3px 5px rgba(0,0,0,.12);position:relative;z-index:3}
+.slot:before,.slot:after{content:"";position:absolute;top:10px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#666,#111);box-shadow:inset 0 1px 2px rgba(255,255,255,.6)}
+.slot:before{left:16px}.slot:after{right:16px}
+.paperwrap{overflow:hidden;margin-top:-20px;padding-top:20px}.paper{background:#fff!important;color:#222!important;width:72%;margin:-20px auto 0;position:relative;z-index:1;padding:30px 20px 12px;box-shadow:0 6px 24px rgba(0,0,0,.08),inset 0 14px 14px -10px rgba(0,0,0,.25);
+animation:print 1.8s ease-out .2s both;transform-origin:top;
+clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),95% 100%,90% calc(100% - 12px),85% 100%,80% calc(100% - 12px),75% 100%,70% calc(100% - 12px),65% 100%,60% calc(100% - 12px),55% 100%,50% calc(100% - 12px),45% 100%,40% calc(100% - 12px),35% 100%,30% calc(100% - 12px),25% 100%,20% calc(100% - 12px),15% 100%,10% calc(100% - 12px),5% 100%,0 calc(100% - 12px))}
+@keyframes print{0%{transform:translateY(-46%)}100%{transform:translateY(0)}}
+h1{text-align:center;font-size:21px;letter-spacing:5px;margin:0 0 8px;font-weight:600}
+.row{display:flex;align-items:baseline;gap:6px;margin:6px 0;font-size:16px}
+.lab{color:#9a9aa2;white-space:nowrap;width:66px;flex:none}
+.row input,.row select{flex:1;min-width:0;border:0;outline:0;font-size:16px;font-weight:600;color:#222;background:#fff;padding:2px 0}
+.row input::placeholder{color:#c6c6cc;font-weight:400}
+.dash{border-top:1px dashed #cfcfd6;margin:12px 0}
+.amt{align-items:center}
+.amt .lab{color:#222;font-weight:700;font-size:18px}
+.amt input{font-size:26px;font-weight:800;flex:.6}
+.thumb{width:54px;height:54px;border:1px solid #e3e3e8;border-radius:6px;background:linear-gradient(#fdfdfd,#f0f0f4);display:flex;align-items:center;justify-content:center;color:#b9b9c2;font-size:20px;flex:none}
+.checks{display:flex;gap:16px;justify-content:center;font-size:16px;margin:4px 0}
+.checks label{cursor:pointer}
+.checks input{display:none}
+.box{display:inline-block;white-space:nowrap;font-family:monospace}.checks label{white-space:nowrap}
+.bar{height:32px;margin:8px 18px 2px;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 5px,#222 5px 6px,transparent 6px 10px,#222 10px 13px,transparent 13px 16px)}
+.hint{text-align:center;color:#9a9aa2;font-size:13px;margin-top:10px}
+#done{display:none;position:fixed;inset:0;background:rgba(255,255,255,.96);z-index:30;text-align:center;padding-top:38vh}
+#done .big{font-size:64px;color:#0a84ff}
+#done p{font-size:19px;font-weight:600}
+</style></head><body>
+<button class="ok" onclick="confirmRec()" style="position:fixed;top:8px;right:14px;z-index:40">✓</button>
+<div class="stage">
+<div class="bot"><img src="https://kalgkfilt.github.io/wang-receipt/robot.png" alt=""></div>
+<label class="tgl"><input type="checkbox" id="jump" checked><span></span></label>
+<div class="slot"></div>
+<div class="paperwrap"><div class="paper">
+<h1 id="title">— 消费小票 —</h1>
+<div class="row"><span class="lab">时间：</span><input id="date"><input id="time" style="flex:.55"></div>
+<div class="row"><span class="lab">商家：</span><input id="merchant" placeholder="点击填写"></div>
+<div class="row"><span class="lab">内容：</span><input id="remark" placeholder="点击填写"></div>
+<div class="row"><span class="lab">分类：</span><input id="category" placeholder="点击填写"></div>
+<div class="row" id="rowAccount"><span class="lab">账户：</span><input id="account" placeholder="点击填写"></div>
+<div class="row" id="rowOut" style="display:none"><span class="lab">转出：</span><input id="output_account" placeholder="点击填写"></div>
+<div class="row" id="rowIn" style="display:none"><span class="lab">转入：</span><input id="input_account" placeholder="点击填写"></div>
+<div class="row"><span class="lab">标签：</span><input id="label" placeholder="点击填写"></div>
+<div class="dash"></div>
+<div class="row amt"><span class="lab">金额：</span><input id="amount" inputmode="decimal"><span class="lab" style="width:auto;color:#9a9aa2">元</span><span class="thumb">🧾</span></div>
+<div class="row"><span class="lab">优惠：</span><input id="discount" inputmode="decimal"><span class="lab" style="width:auto">元</span></div>
+<div class="dash"></div>
+<div class="checks">
+<label><input type="checkbox" id="cCount"><span class="box" id="bCount">[ ]</span> 收支</label>
+<label><input type="checkbox" id="cBudget"><span class="box" id="bBudget">[ ]</span> 预算</label>
+<label><input type="checkbox" id="cClaim"><span class="box" id="bClaim">[ ]</span> 报销</label>
+</div>
+<div class="row" style="display:none"><span class="lab">类型：</span><select id="type">
+<option value="expense">支出</option><option value="income">收入</option><option value="transfer">转账</option></select></div>
+<div class="row"><span class="lab">经办人：</span><input id="handler" value="卡尔夫滤波"></div>
+<div class="row"><span class="lab">入账账本：</span><input id="book"></div>
+<div class="row"><span class="lab">单据编号：</span><b id="no"></b></div>
+<div class="bar"></div>
+</div>
+</div><div class="hint"></div>
+</div>
+<div id="done"><div class="big">✓</div><p>已确认</p></div>
+<script>
+var init={};try{init=JSON.parse(decodeURIComponent(new URLSearchParams(location.search).get("d")||"{}"))}catch(e){}
+function $(i){return document.getElementById(i)}
+function fill(){if(init.date)init.date=init.date.replace(/-/g,".");["date","time","remark","category","account","output_account","input_account","label","amount","discount","book"].forEach(function(k){if(init[k]!=null)$(k).value=(k=="amount"||k=="discount")?String(init[k]).replace(/[^0-9.]/g,""):init[k]});
+$("merchant").value=init.merchant||init.remark||"";
+$("type").value=["expense","income","transfer"].includes(init.type)?init.type:"expense";
+$("cCount").checked=!init.ignore_income_expense||init.ignore_income_expense=="无";
+$("cBudget").checked=!init.ignore_budget||init.ignore_budget=="无";
+$("cClaim").checked=(init.reimbursable||"").includes("可报销");
+$("jump").checked=!(init.jumpiCost==false||init.jumpiCost=="false"||init.jumpiCost=="0");
+var lb=$("label").value.trim();if(lb)$("label").value=lb.split(/\s+/).map(function(x){return x[0]=="#"?x:"#"+x}).join(" ");
+syncType();syncBoxes()}
+function syncType(){var t=$("type").value;
+$("title").textContent=t=="income"?"— 收款凭据 —":t=="transfer"?"— 转账凭证 —":"— 消费小票 —";
+$("rowAccount").style.display=t=="transfer"?"none":"flex";
+$("rowOut").style.display=t=="transfer"?"flex":"none";
+$("rowIn").style.display=t=="transfer"?"flex":"none"}
+$("type").onchange=syncType;
+function syncBox(c,b){$(b).textContent=$(c).checked?"[√]":"[ ]"}
+function syncBoxes(){[["cCount","bCount"],["cBudget","bBudget"],["cClaim","bClaim"]].forEach(function(p){syncBox(p[0],p[1])})}
+[["cCount","bCount"],["cBudget","bBudget"],["cClaim","bClaim"]].forEach(function(p){$(p[0]).onchange=function(){syncBox(p[0],p[1])}});
+var d=new Date(),pad=function(n){return String(n).padStart(2,"0")};
+$("no").textContent=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
+fill();
+function confirmRec(){
+var rec={is_web_edited:true,type:$("type").value,
+date:$("date").value.trim().replace(/\./g,"-"),time:$("time").value.trim(),
+remark:$("remark").value.trim(),merchant:$("merchant").value.trim(),category:$("category").value.trim(),
+account:$("account").value.trim(),output_account:$("output_account").value.trim(),
+input_account:$("input_account").value.trim(),label:$("label").value.trim(),
+amount:parseFloat($("amount").value)||0,discount:parseFloat($("discount").value)||0,
+fee:parseFloat(init.fee)||0,currency:init.currency||"CNY",emoji:init.emoji||"",
+book:$("book").value.trim(),jumpiCost:$("jump").checked,
+reimbursable:$("cClaim").checked?"[可报销]":"无",
+ignore_income_expense:$("cCount").checked?"无":"[不计收支]",
+ignore_budget:$("cBudget").checked?"无":"[不计预算]"};
+var txt=JSON.stringify(rec);
+function show(){$("done").style.display="block";setTimeout(function(){try{window.close()}catch(e){}},800)}
+fallback();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){})} 
+function fallback(){var ta=document.createElement("textarea");ta.value=txt;
+ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+ta.select();try{document.execCommand("copy")}catch(e){}show()}}
+function fit(){var st=document.querySelector(".stage"),top=document.querySelector(".top");
+st.style.transform="";st.style.height="";
+var avail=window.innerHeight-top.offsetHeight,need=st.scrollHeight;
+if(need>avail){var s=avail/need;st.style.transformOrigin="top center";
+st.style.transform="scale("+s+")";st.style.height=(need*s)+"px"}}
+window.addEventListener("resize",fit);window.addEventListener("load",fit);fit();
+</script></body></html>
